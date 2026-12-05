@@ -847,6 +847,7 @@ select {
 
 .tile-pulse {
   opacity: 0;
+  background: color-mix(in srgb, var(--blue) 35%, transparent);
 }
 
 .kv {

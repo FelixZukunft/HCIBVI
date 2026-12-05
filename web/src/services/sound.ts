@@ -31,7 +31,16 @@ export class TonePlayer {
   play(role: Role, durationMs: number, volume: number): void {
     this.unlock();
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== 'running' || volume <= 0) return;
+    if (!ctx || volume <= 0) return;
+    if (ctx.state === 'running') return this.tone(ctx, role, durationMs, volume);
+    // Resuming is async. Only wait for it during a user gesture (e.g. the L/C/R key that
+    // triggered this cue) – otherwise tones would pile up and all play at the next click.
+    if (navigator.userActivation?.isActive) {
+      ctx.resume().then(() => ctx.state === 'running' && this.tone(ctx, role, durationMs, volume), () => {});
+    }
+  }
+
+  private tone(ctx: AudioContext, role: Role, durationMs: number, volume: number): void {
     const t0 = ctx.currentTime + 0.01;
     const dur = Math.max(0.08, durationMs / 1000);
     const gain = ctx.createGain();

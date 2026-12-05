@@ -159,7 +159,11 @@ function LogPanel({ controller, snap }: Props) {
           <div key={e.id} className={`log-row ${e.kind}`} role="row">
             <span className="mono">{new Date(e.time).toLocaleTimeString([], { hour12: false })}</span>
             <span>
-              {e.kind === 'cue' ? `→ ${e.target === 'LEFT' ? 'Left' : 'Right'}` : KIND_LABEL[e.kind]}
+              {e.kind === 'cue'
+                ? `→ ${e.target === 'LEFT' ? 'Left' : 'Right'}`
+                : e.kind === 'phone'
+                  ? `${e.target === 'LEFT' ? 'Left' : 'Right'} ${e.note?.includes('connected') ? 'online' : 'offline'}`
+                  : KIND_LABEL[e.kind]}
               {e.reason && e.reason !== 'raise' && <em className="muted"> {e.reason}</em>}
             </span>
             <span className="mono">{e.personIds.length ? e.personIds.join(',') : '—'}</span>

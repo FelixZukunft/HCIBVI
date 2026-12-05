@@ -342,7 +342,15 @@ export class Controller {
 
   private onServer(m: ServerToDashboard) {
     if (m.type === 'phones') {
+      for (const r of ROLES) {
+        const was = this.snap.phones[r].online;
+        const now = m.phones[r].online;
+        if (was !== now) {
+          this.addLog({ time: Date.now(), kind: 'phone', personIds: [], side: null, target: r, note: now ? 'phone connected' : 'phone offline' });
+        }
+      }
       this.patch({ phones: this.mapPhones((p) => ({ ...p, ...m.phones[p.role] })) });
+      this.markDirty(true);
       return;
     }
     if (m.type === 'cue-result') {
