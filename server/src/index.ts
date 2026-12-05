@@ -15,7 +15,10 @@ import { lanAddresses } from './net.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(here, '../../web/dist');
-const PORT = Number(process.env.PORT) || DEFAULT_PORT;
+const PORT_EXPLICIT = !!process.env.PORT;
+const FIRST_PORT = Number(process.env.PORT) || DEFAULT_PORT;
+/** If the default port is taken by another app, the next free one is used (the QR code carries the port). */
+let PORT = FIRST_PORT;
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -76,15 +79,24 @@ const wss = new WebSocketServer({ server, path: WS_PATH });
 wss.on('connection', (ws) => hub.attach(ws));
 hub.start();
 
+// The WebSocket server re-emits listen errors; they are handled on the HTTP server below.
+wss.on('error', () => {});
+
 server.on('error', (err: NodeJS.ErrnoException) => {
   if (err.code === 'EADDRINUSE') {
-    console.error(`\nPort ${PORT} is already in use – is ClassSense already running? (Use PORT=8788 npm run demo to pick another.)\n`);
+    if (!PORT_EXPLICIT && PORT < FIRST_PORT + 20) {
+      console.log(`  Port ${PORT} is used by another app – trying ${PORT + 1}…`);
+      PORT++;
+      server.listen(PORT, '0.0.0.0');
+      return;
+    }
+    console.error(`\nPort ${PORT} is already in use – is ClassSense already running? Pick another one: PORT=8800 npm run demo\n`);
     process.exit(1);
   }
   throw err;
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.on('listening', () => {
   const i = info();
   const local = `http://localhost:${PORT}`;
   console.log('\n  ClassSense is running\n');
@@ -105,5 +117,6 @@ function shutdown() {
   server.close();
   process.exit(0);
 }
+server.listen(PORT, '0.0.0.0');
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

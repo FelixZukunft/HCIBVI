@@ -144,7 +144,7 @@ Tests use mocked pose landmarks. They cover raised-hand classification and hyste
 | No vibration | Section 5: Haptics *Always Play*, Accessibility › Vibration on |
 | *Camera access is blocked* | Click the camera icon in the address bar › Allow, then *Try Again* |
 | Low FPS (< 15) | Settings › Model › **Lite**; close other camera apps |
-| Port in use | `PORT=8788 npm run demo` (phones read the port from the QR code) |
+| Port 8787 in use by another app | Nothing to do: ClassSense takes the next free port (8788, …) and prints it. To force one: `PORT=8800 npm run demo`. Phones read the port from the QR code |
 | `npm install` fails with `ETIMEDOUT` although the internet works | Node gives up on slow IPv4/IPv6 connects: `export NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000` and retry |
 
 **Tip for the pocket:** iOS *Guided Access* (Settings › Accessibility › Guided Access, then triple-click the side button inside the app) also locks the side buttons and gestures.
