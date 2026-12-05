@@ -19,11 +19,12 @@ export function lanAddresses(): LanAddress[] {
     }
   }
   const score = (a: LanAddress) => {
+    // VPN tunnels / VMs are unreachable for the phones: always last.
+    if (/^(utun|ipsec|ppp|bridge|vmnet|vbox|docker|llw|awdl|anpi)/.test(a.name)) return 9;
     if (a.address.startsWith('172.20.10.')) return 0;
     if (a.name === 'en0') return 1;
     if (/^(192\.168\.|10\.)/.test(a.address)) return 2;
     if (/^172\.(1[6-9]|2\d|3[01])\./.test(a.address)) return 3;
-    if (/^(utun|bridge|vmnet|vbox|docker)/.test(a.name)) return 9;
     return 5;
   };
   return out.sort((a, b) => score(a) - score(b));
