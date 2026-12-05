@@ -40,13 +40,18 @@ This builds the Demo View, starts the server, opens **http://localhost:8787** in
 ## 3. Put the app on both iPhones (Expo Go)
 
 1. On **each** iPhone, install **Expo Go** from the App Store (free, no Apple developer account needed).
-2. On the Mac, in a second terminal window:
+2. **Sign in to Expo once.** On a physical iPhone, Expo Go only opens a project when Expo Go and the Expo CLI are signed in to the *same* Expo account. A free account is enough: [expo.dev/signup](https://expo.dev/signup).
+   - Mac: `cd mobile && npx expo login` (check with `npx expo whoami`)
+   - Each iPhone: Expo Go › account icon (top right) › sign in with the same account
+
+   Otherwise the phone shows *"You need to be signed in to Expo Go and Expo CLI to open your project."* The account is only needed for Expo's developer tooling. ClassSense itself runs locally, and cues never leave your network.
+3. On the Mac, in a second terminal window:
    ```bash
    cd mobile
    npx expo start
    ```
-3. Scan the QR code in that terminal with the **iPhone Camera app** and tap the banner. ClassSense opens inside Expo Go.
-4. **Local Network permission:** iOS asks *"Expo Go would like to find and connect to devices on your local network"*. Tap **Allow**. Without it the phone cannot reach the Mac. If you tapped Don't Allow, go to Settings › Privacy & Security › Local Network › **Expo Go** and turn it on.
+4. Scan the QR code in that terminal with the **iPhone Camera app** and tap the banner. ClassSense opens inside Expo Go.
+5. **Local Network permission:** iOS asks *"Expo Go would like to find and connect to devices on your local network"*. Tap **Allow**. Without it the phone cannot reach the Mac. If you tapped Don't Allow, go to Settings › Privacy & Security › Local Network › **Expo Go** and turn it on.
 
 > There are **two different QR codes**. The one in the `expo start` terminal *opens the app* in Expo Go. The one in the Demo View (browser) *connects the app to the Mac*.
 
@@ -140,6 +145,7 @@ Tests use mocked pose landmarks. They cover raised-hand classification and hyste
 | Problem | Fix |
 |---|---|
 | Phone stays at *Connecting…* | Same network? Local Network permission for Expo Go? macOS firewall allows `node`? Try the hotspot fallback. |
+| *"You need to be signed in to Expo Go and Expo CLI"* | Section 3, step 2: same Expo account in `npx expo login` and in Expo Go, then tap *Try Again* |
 | `expo start` QR doesn't open the app | Phone and Mac on the same network; or `npx expo start --tunnel` (needs internet) |
 | No vibration | Section 5: Haptics *Always Play*, Accessibility › Vibration on |
 | *Camera access is blocked* | Click the camera icon in the address bar › Allow, then *Try Again* |
