@@ -45,3 +45,19 @@ For vibration in silent mode, turn on Settings › Sounds & Haptics › Haptics 
 - **`npx` or `npm` fails with `ETIMEDOUT`:** run `export NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000`, then try again.
 - **"You need to be signed in to Expo Go and Expo CLI":** the Mac and the phone are not on the same Expo account (step 2).
 - **Phone stays at "Connecting…":** check the shared Wi-Fi, and allow Local Network access for Expo Go in the iPhone settings.
+
+Terminal 1
+
+npm install
+cd mobile && npm install && cd ..
+npm run demo
+
+Then
+
+cd mobile && npx expo login
+
+Then
+
+cd mobile && npx expo start
+
+change mac on expo app und den expo qr code scannen.
