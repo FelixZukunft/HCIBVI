@@ -11,6 +11,7 @@ import {
   type ServerToDashboard,
   type Side,
 } from '../../../shared/protocol';
+import { AutoCenter } from '../core/autoCenter';
 import type { Cue } from '../core/cueEngine';
 import { applyAck, toCsv, type LogEntry } from '../core/eventLog';
 import type { Point } from '../core/handRaise';
@@ -59,6 +60,7 @@ export class Controller {
   private canvas: HTMLCanvasElement | null = null;
   private settings: Settings = loadSettings();
   private pipeline = new Pipeline();
+  private autoCenter = new AutoCenter();
   private detector: PoseDetector | null = null;
   private stream: MediaStream | null = null;
   private socket: DashboardSocket;
@@ -176,6 +178,11 @@ export class Controller {
       }
     };
 
+    // A camera plugged in (or unplugged) while the page is open shows up in Settings right away.
+    navigator.mediaDevices?.addEventListener('devicechange', () => {
+      void listCameras().then((cameras) => this.patch({ cameras }));
+    });
+
     void this.startCamera();
     void this.loadModel();
   }
@@ -186,6 +193,7 @@ export class Controller {
     this.patch({ status: this.snap.status === 'model-error' ? 'model-error' : 'starting', error: null });
     try {
       this.stream = await openCamera(this.settings.cameraId);
+      this.autoCenter.reset(); // another camera sees the class from another angle
       this.video.srcObject = this.stream;
       await this.video.play().catch(() => {});
       this.lastVideoTime = -1;
@@ -240,6 +248,10 @@ export class Controller {
       const aspect = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9;
       const r = this.pipeline.process(poses, now, this.settings, aspect);
       this.persons = r.persons;
+      if (this.settings.autoCenter) {
+        const x = this.autoCenter.update(r.persons.map((p) => p.anchor.x), r.raisedCount > 0, this.settings.splitX, now);
+        if (x !== null) this.updateSettings({ splitX: x });
+      }
       this.handleEvents(r.events);
       r.cues.forEach((c) => this.dispatch(c));
       r.dropped.forEach((d) =>

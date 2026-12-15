@@ -28,7 +28,13 @@ export function SettingsPanel({ controller, snap }: Props) {
       </Group>
 
       <Group title="Sides">
-        <Slider label="Split line" value={s.splitX * 100} min={10} max={90} step={1} unit="%" onChange={(v) => set({ splitX: v / 100 })} />
+        <Toggle
+          label="Auto-center split line"
+          hint="Puts the line in the middle of the class. Moving it by hand turns this off."
+          value={s.autoCenter}
+          onChange={(v) => set({ autoCenter: v })}
+        />
+        <Slider label="Split line" value={s.splitX * 100} min={10} max={90} step={1} unit="%" onChange={(v) => set({ splitX: v / 100, autoCenter: false })} />
         <Slider label="Center band" value={s.centerBand * 100} min={0} max={60} step={1} unit="%" onChange={(v) => set({ centerBand: v / 100 })} />
         <Toggle label="Swap left / right" value={s.swapSides} onChange={(v) => set({ swapSides: v })} />
       </Group>

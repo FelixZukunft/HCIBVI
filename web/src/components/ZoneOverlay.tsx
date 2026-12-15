@@ -13,7 +13,7 @@ interface Props {
 
 export function ZoneOverlay({ settings, onChange }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const { splitX, centerBand, mirror, swapSides } = settings;
+  const { splitX, centerBand, mirror, swapSides, autoCenter } = settings;
   const disp = (x: number) => (mirror ? 1 - x : x);
   const half = centerBand / 2;
 
@@ -41,7 +41,8 @@ export function ZoneOverlay({ settings, onChange }: Props) {
     const move = (ev: PointerEvent) => {
       const x = logicX(ev.clientX);
       if (kind === 'split') {
-        onChange({ splitX: Math.round(clamp(x, 0.1, 0.9) * 1000) / 1000 });
+        // Moving the line by hand overrides auto-center until it is turned on again.
+        onChange({ splitX: Math.round(clamp(x, 0.1, 0.9) * 1000) / 1000, autoCenter: false });
       } else {
         onChange({ centerBand: Math.round(clamp(2 * Math.abs(x - splitX), 0, 0.6) * 1000) / 1000 });
       }
@@ -57,7 +58,7 @@ export function ZoneOverlay({ settings, onChange }: Props) {
   };
 
   return (
-    <div className="zones" ref={ref}>
+    <div className={`zones ${autoCenter ? 'auto' : ''}`} ref={ref}>
       {centerBand > 0 && (
         <div className="zone-band" style={{ left: `${bandA}%`, width: `${bandB - bandA}%` }}>
           <div className="band-edge left" onPointerDown={drag('band')} title="Drag to resize the center band" />
@@ -67,6 +68,16 @@ export function ZoneOverlay({ settings, onChange }: Props) {
       <div className="zone-split" style={{ left: `${split}%` }} onPointerDown={drag('split')} title="Drag to move the split line">
         <span className="split-knob" />
       </div>
+      <button
+        type="button"
+        className={`split-auto ${autoCenter ? 'on' : ''}`}
+        style={{ left: `${split}%` }}
+        onClick={() => onChange({ autoCenter: !autoCenter })}
+        aria-pressed={autoCenter}
+        title={autoCenter ? 'The line follows the middle of the class. Click to fix it where it is.' : 'Click to put the line in the middle of the class automatically'}
+      >
+        {autoCenter ? 'Auto-centered' : 'Auto-center'}
+      </button>
       <div className="zone-labels">
         <span className="zone-label" style={{ left: `${(centerBand > 0 ? bandA : split) / 2}%` }}>
           {displayLeft}

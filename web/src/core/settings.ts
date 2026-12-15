@@ -12,6 +12,8 @@ export interface Settings {
   splitX: number;
   centerBand: number;
   swapSides: boolean;
+  /** Move the split line to the middle of the class by itself. Moving it by hand turns this off. */
+  autoCenter: boolean;
 
   // V-3 patterns
   shortMs: number;
@@ -46,6 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   splitX: 0.5,
   centerBand: 0.2,
   swapSides: false,
+  autoCenter: true,
   shortMs: 400,
   longMs: 1200,
   cooldownMs: 2000,
